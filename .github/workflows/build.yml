@@ -20,11 +20,20 @@ jobs:
       - name: 安装 PyInstaller
         run: pip install pyinstaller
 
-      - name: 打包 EXE
-        run: pyinstaller --onefile --windowed --name "MailReceiver" mail_receiver.py
+      - name: 打包 API 邮件接收器
+        run: pyinstaller --onefile --windowed --name "MailReceiver_API" mail_receiver.py
 
-      - name: 上传 EXE
+      - name: 打包 POP3 邮件客户端
+        run: pyinstaller --onefile --windowed --name "MailReceiver_POP3" pop3_client.py
+
+      - name: 上传 API 版本
         uses: actions/upload-artifact@v4
         with:
-          name: MailReceiver-Windows
-          path: dist/MailReceiver.exe
+          name: MailReceiver-API-Windows
+          path: dist/MailReceiver_API.exe
+
+      - name: 上传 POP3 版本
+        uses: actions/upload-artifact@v4
+        with:
+          name: MailReceiver-POP3-Windows
+          path: dist/MailReceiver_POP3.exe
