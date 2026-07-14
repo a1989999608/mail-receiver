@@ -79,7 +79,7 @@ class POP3ClientApp:
         conn_frame = ttk.LabelFrame(root, text="POP3 服务器连接", padding=10)
         conn_frame.pack(fill="x", padx=10, pady=(10, 0))
 
-        # 第一行：服务器
+        # 第一行：服务器 + 端口 + 快捷输入
         ttk.Label(conn_frame, text="服务器:").grid(row=0, column=0, sticky="e", padx=(0, 5))
         self.host_var = tk.StringVar(value="pop3.rurl.vip")
         ttk.Entry(conn_frame, textvariable=self.host_var, width=20).grid(row=0, column=1, sticky="w")
@@ -88,18 +88,27 @@ class POP3ClientApp:
         self.port_var = tk.StringVar(value="110")
         ttk.Entry(conn_frame, textvariable=self.port_var, width=8).grid(row=0, column=3, sticky="w")
 
-        ttk.Label(conn_frame, text="用户名:").grid(row=0, column=4, sticky="e", padx=(15, 5))
-        self.user_var = tk.StringVar(value="odzuujw37565@hylc.de")
-        ttk.Entry(conn_frame, textvariable=self.user_var, width=20).grid(row=0, column=5, sticky="w")
+        ttk.Label(conn_frame, text="快捷输入:").grid(row=0, column=4, sticky="e", padx=(15, 5))
+        self.quick_var = tk.StringVar()
+        quick_entry = ttk.Entry(conn_frame, textvariable=self.quick_var, width=30)
+        quick_entry.grid(row=0, column=5, sticky="w")
+        quick_entry.bind("<Return>", lambda e: self._parse_quick())
+        ttk.Button(conn_frame, text="解析", command=self._parse_quick, width=5).grid(row=0, column=6, padx=3)
+        ttk.Label(conn_frame, text="格式: 邮箱,密码", foreground="gray", font=("PingFang SC", 10)).grid(row=0, column=7, padx=(5, 0))
 
-        ttk.Label(conn_frame, text="密码:").grid(row=0, column=6, sticky="e", padx=(15, 5))
+        # 第二行：用户名 + 密码
+        ttk.Label(conn_frame, text="用户名:").grid(row=1, column=0, sticky="e", padx=(0, 5), pady=(8, 0))
+        self.user_var = tk.StringVar(value="odzuujw37565@hylc.de")
+        ttk.Entry(conn_frame, textvariable=self.user_var, width=20).grid(row=1, column=1, sticky="w", pady=(8, 0))
+
+        ttk.Label(conn_frame, text="密码:").grid(row=1, column=2, sticky="e", padx=(15, 5), pady=(8, 0))
         self.pass_var = tk.StringVar(value="by767688")
         pwd_entry = ttk.Entry(conn_frame, textvariable=self.pass_var, width=18, show="*")
-        pwd_entry.grid(row=0, column=7, sticky="w")
+        pwd_entry.grid(row=1, column=3, sticky="w", pady=(8, 0))
 
         # 按钮行
         btn_frame = ttk.Frame(conn_frame)
-        btn_frame.grid(row=1, column=0, columnspan=8, pady=(10, 0))
+        btn_frame.grid(row=2, column=0, columnspan=8, pady=(10, 0))
 
         self.btn_connect = ttk.Button(btn_frame, text="📡 连接服务器", command=self._thread_connect)
         self.btn_connect.pack(side="left", padx=(0, 10))
@@ -316,6 +325,18 @@ class POP3ClientApp:
         self.mail_content.insert("end", f"{'─' * 60}\n\n")
         self.mail_content.insert("end", m["body"])
         self.mail_content.configure(state="disabled")
+
+    # ───── 快捷输入解析 ─────
+    def _parse_quick(self):
+        text = self.quick_var.get().strip()
+        if not text:
+            return
+        # 支持 邮箱,密码 或 邮箱，密码
+        parts = text.replace("，", ",").split(",")
+        if len(parts) >= 2:
+            self.user_var.set(parts[0].strip())
+            self.pass_var.set(parts[1].strip())
+            self.status_var.set(f"已填入: {parts[0].strip()}")
 
     # ───── 工具方法 ─────
     def _show_error(self, msg):
