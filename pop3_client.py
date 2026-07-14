@@ -85,15 +85,15 @@ class POP3ClientApp:
         ttk.Entry(conn_frame, textvariable=self.host_var, width=20).grid(row=0, column=1, sticky="w")
 
         ttk.Label(conn_frame, text="端口:").grid(row=0, column=2, sticky="e", padx=(15, 5))
-        self.port_var = tk.StringVar(value="18472")
+        self.port_var = tk.StringVar(value="110")
         ttk.Entry(conn_frame, textvariable=self.port_var, width=8).grid(row=0, column=3, sticky="w")
 
         ttk.Label(conn_frame, text="用户名:").grid(row=0, column=4, sticky="e", padx=(15, 5))
-        self.user_var = tk.StringVar(value="a313931032")
+        self.user_var = tk.StringVar(value="odzuujw37565@hylc.de")
         ttk.Entry(conn_frame, textvariable=self.user_var, width=20).grid(row=0, column=5, sticky="w")
 
         ttk.Label(conn_frame, text="密码:").grid(row=0, column=6, sticky="e", padx=(15, 5))
-        self.pass_var = tk.StringVar(value="changeMe")
+        self.pass_var = tk.StringVar(value="by767688")
         pwd_entry = ttk.Entry(conn_frame, textvariable=self.pass_var, width=18, show="*")
         pwd_entry.grid(row=0, column=7, sticky="w")
 
