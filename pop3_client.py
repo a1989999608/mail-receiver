@@ -104,7 +104,7 @@ class POP3ClientApp:
         self.btn_connect = ttk.Button(btn_frame, text="📡 连接服务器", command=self._thread_connect)
         self.btn_connect.pack(side="left", padx=(0, 10))
 
-        self.btn_fetch = ttk.Button(btn_frame, text="📥 收取邮件", command=self._thread_fetch_all, state="disabled")
+        self.btn_fetch = ttk.Button(btn_frame, text="📥 收取邮件", command=self._thread_fetch_all)
         self.btn_fetch.pack(side="left", padx=(0, 10))
 
         self.btn_disconnect = ttk.Button(btn_frame, text="🔌 断开连接", command=self._disconnect, state="disabled")
@@ -186,10 +186,8 @@ class POP3ClientApp:
             self.root.after(0, lambda: self.btn_connect.configure(state="normal"))
 
     def _on_connected(self, count, size):
-        self.btn_fetch.configure(state="normal")
         self.btn_disconnect.configure(state="normal")
         self.status_var.set(f"已连接 - {count} 封邮件, 共 {size} 字节")
-        messagebox.showinfo("连接成功", f"服务器共有 {count} 封邮件，点击「收取邮件」加载。")
 
     def _on_connect_error(self, err):
         self.status_var.set("连接失败")
@@ -210,20 +208,43 @@ class POP3ClientApp:
         self.mail_content.configure(state="disabled")
         self.mail_info.configure(text="← 选择邮件查看详情", foreground="gray")
         self.mail_count_var.set("")
-        self.btn_fetch.configure(state="disabled")
         self.btn_disconnect.configure(state="disabled")
         self.status_var.set("已断开")
 
-    # ───── 收取 ─────
+    # ───── 收取 (自动重连) ─────
     def _thread_fetch_all(self):
         self.btn_fetch.configure(state="disabled")
-        self.status_var.set("正在收取...")
+        self.status_var.set("正在连接并收取...")
         threading.Thread(target=self._do_fetch_all, daemon=True).start()
 
     def _do_fetch_all(self):
         try:
-            if not self.pop_conn:
-                raise Exception("未连接服务器")
+            host = self.host_var.get().strip()
+            port = int(self.port_var.get().strip())
+            username = self.user_var.get().strip()
+            password = self.pass_var.get().strip()
+            use_ssl = self.ssl_var.get()
+
+            if not all([host, port, username, password]):
+                self._show_error("请填写所有连接参数")
+                return
+
+            # 断开旧连接(如果有)
+            try:
+                if self.pop_conn:
+                    self.pop_conn.quit()
+            except Exception:
+                pass
+            self.pop_conn = None
+
+            # 用当前凭据重新连接
+            if use_ssl:
+                self.pop_conn = poplib.POP3_SSL(host, port, timeout=30)
+            else:
+                self.pop_conn = poplib.POP3(host, port, timeout=30)
+
+            self.pop_conn.user(username)
+            self.pop_conn.pass_(password)
 
             count, _ = self.pop_conn.stat()
             self.mails.clear()
@@ -268,7 +289,8 @@ class POP3ClientApp:
             self.mail_listbox.insert("end", f"#{i} | {m['subject']}")
 
         self.mail_count_var.set(f"共 {count} 封")
-        self.status_var.set(f"已加载 {count} 封邮件")
+        self.status_var.set(f"已连接 {self.user_var.get()} - {count} 封邮件")
+        self.btn_disconnect.configure(state="normal")
 
     # ───── 选中邮件 ─────
     def _on_select_mail(self, event):
